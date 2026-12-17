@@ -83,25 +83,42 @@ function bind() {
   });
   const form = app.querySelector("form");
   if (form) {
-    const blood = form.querySelector("#temporaryBlood");
     const notify = form.querySelector("#notifyEmergency");
+    const preview = form.querySelector("#messagePreview");
+    const messageText = form.querySelector("#messageText");
+    const status = form.querySelector("#notifyStatus");
     const syncNotify = () => {
-      if (notify) notify.disabled = !blood?.value || !validPhone(normalizePhone(draft.emergencyPhone));
+      const phone = normalizePhone(form.querySelector("#emergencyPhone").value);
+      const blood = form.querySelector('[name="temporaryBlood"]:checked')?.value;
+      const valid = validPhone(phone) && (!phone.startsWith("+593") || /^\+5939\d{8}$/.test(phone));
+      const ready = Boolean(blood && valid);
+      notify.setAttribute("aria-disabled", String(!ready));
+      preview.hidden = !ready;
+      if (!ready) {
+        notify.removeAttribute("href");
+        messageText.textContent = "";
+        status.textContent = !valid ? "Ingresa un número celular válido." : "Selecciona tu tipo de sangre.";
+        return;
+      }
+      const name = [form.querySelector("#firstName").value, form.querySelector("#lastName").value].filter(Boolean).join(" ");
+      const message = (name ? "¡Hola! Soy " + name + ". " : "¡Hola! ") + "Te he designado como mi contacto de emergencia. Si me ocurre algo, podrían comunicarse contigo. Mi tipo de sangre es " + blood + " (dato referencial). ¿Estás de acuerdo en ser mi contacto? ¡Gracias por tu ayuda!";
+      messageText.textContent = message;
+      notify.href = "https://wa.me/" + phone.slice(1) + "?text=" + encodeURIComponent(message);
+      status.textContent = "Revisa el mensaje y confirma el envío en WhatsApp.";
     };
     syncNotify();
-    notify?.addEventListener("click", () => {
-      const phone = normalizePhone(draft.emergencyPhone);
-      if (!blood.value || !validPhone(phone)) return;
-      const name = [draft.firstName, draft.lastName].filter(Boolean).join(" ");
-      const message = (name ? "Hola, soy " + name + ". " : "¡Hola! ") + "Te cuento que te he designado como mi contacto de emergencia. Si me ocurre algo, podrían comunicarse contigo. Mi tipo de sangre es " + blood.value + " (dato de referencia). ¿Estás de acuerdo en ser mi contacto? Muchas gracias por tu ayuda.";
-      const url = "https://wa.me/" + phone.slice(1) + "?text=" + encodeURIComponent(message);
-      blood.value = "";
-      syncNotify();
-      window.open(url, "_blank", "noopener,noreferrer");
+    form.addEventListener("change", syncNotify);
+    notify.addEventListener("click", (event) => {
+      if (!notify.hasAttribute("href")) { event.preventDefault(); return; }
+      status.textContent = "WhatsApp se abrirá para que confirmes el envío.";
+      setTimeout(() => {
+        form.querySelectorAll('[name="temporaryBlood"]').forEach(r => r.checked = false);
+        syncNotify();
+      }, 800);
     });
     form.addEventListener("input", (event) => {
       const input = event.target;
-      if (input === blood) syncNotify();
+      syncNotify();
       if (input.name === "consentChoice") {
         draft.consentChoice = input.value;
         draft.consentVersion =
