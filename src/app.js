@@ -6,6 +6,8 @@ import {
   validate,
   validateConsent,
   ageDescription,
+  normalizePhone,
+  validPhone,
   escapeHtml as h,
 } from "./model.js";
 import { DemoRepository } from "./storage.js";
@@ -81,8 +83,25 @@ function bind() {
   });
   const form = app.querySelector("form");
   if (form) {
+    const blood = form.querySelector("#temporaryBlood");
+    const notify = form.querySelector("#notifyEmergency");
+    const syncNotify = () => {
+      if (notify) notify.disabled = !blood?.value || !validPhone(normalizePhone(draft.emergencyPhone));
+    };
+    syncNotify();
+    notify?.addEventListener("click", () => {
+      const phone = normalizePhone(draft.emergencyPhone);
+      if (!blood.value || !validPhone(phone)) return;
+      const name = [draft.firstName, draft.lastName].filter(Boolean).join(" ");
+      const message = (name ? "Hola, soy " + name + ". " : "¡Hola! ") + "Te cuento que te he designado como mi contacto de emergencia. Si me ocurre algo, podrían comunicarse contigo. Mi tipo de sangre es " + blood.value + " (dato de referencia). ¿Estás de acuerdo en ser mi contacto? Muchas gracias por tu ayuda.";
+      const url = "https://wa.me/" + phone.slice(1) + "?text=" + encodeURIComponent(message);
+      blood.value = "";
+      syncNotify();
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
     form.addEventListener("input", (event) => {
       const input = event.target;
+      if (input === blood) syncNotify();
       if (input.name === "consentChoice") {
         draft.consentChoice = input.value;
         draft.consentVersion =
@@ -94,12 +113,12 @@ function bind() {
           "firstName",
           "lastName",
           "birthDate",
-          "blood",
           "banner",
           "emergencyPhone",
         ].includes(input.name)
       ) {
         draft[input.name] = input.value;
+        syncNotify();
         if (input.name === "birthDate") {
           const preview = document.getElementById("birthDate-hint");
           if (preview)
