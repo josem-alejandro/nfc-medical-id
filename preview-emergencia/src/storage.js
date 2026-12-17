@@ -9,6 +9,13 @@ export class DemoRepository {
     }
   }
   read() {
+    try {
+      const legacy = JSON.parse(this.storage.getItem("tapec.demo.v1"));
+      if (legacy && [1,2].includes(legacy.version)) {
+        const sanitized = {version:2, profile:cleanProfile(legacy.profile), publishedProfile:cleanProfile(legacy.publishedProfile || (legacy.published ? legacy.profile : null))};
+        this.storage.setItem("tapec.demo.v1", JSON.stringify(sanitized));
+      }
+    } catch { /* Browser storage can be unavailable. */ }
     let previous;
     try {
       previous = JSON.parse(this.storage.getItem(config.storageKey));

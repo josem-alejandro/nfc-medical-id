@@ -1,4 +1,4 @@
-import { config, bloodGroups } from "./config.js";
+import { config } from "./config.js";
 const text = (value) => (typeof value === "string" ? value.slice(0, 180) : "");
 export function emptyProfile() {
   return {
@@ -68,11 +68,12 @@ export function normalizePhone(value, prefix = config.defaultPrefix) {
   if (phone.startsWith("00593")) return "+" + phone.slice(2);
   if (/^5939\d{8}$/.test(phone)) return "+" + phone;
   const country = prefix || config.defaultPrefix;
+  if (phone.startsWith(country.slice(1))) return "+" + phone;
   if (country === "+593") phone = phone.replace(/^0/, "");
   return country + phone;
 }
 export function validPhone(value) {
-  return /^\+[1-9]\d{6,14}$/.test(value);
+  return /^\+[1-9]\d{6,14}$/.test(value) && (!value.startsWith("+593") || /^\+5939\d{8}$/.test(value));
 }
 export function validate(p, now = new Date()) {
   const errors = {};

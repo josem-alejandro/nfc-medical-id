@@ -22,9 +22,6 @@ export function field(label, name, value = "", options = {}) {
   } = options;
   return `<div class="field"><label for="${name}">${h(label)}</label><input id="${name}" name="${name}" type="${type}" value="${h(value)}" required maxlength="${maxlength}" autocomplete="${autocomplete}" ${max ? `max="${max}"` : ""} ${inputmode ? `inputmode="${inputmode}"` : ""} ${pattern ? `pattern="${pattern}"` : ""} placeholder="${h(placeholder)}" aria-describedby="${name}-error${hint ? ` ${name}-hint` : ""}" ${error ? 'aria-invalid="true"' : ""}>${hint ? `<small class="hint" id="${name}-hint">${h(hint)}</small>` : ""}<span class="error" id="${name}-error">${h(error)}</span></div>`;
 }
-export function bloodField(value, options, error = "") {
-  return `<div class="field"><label for="blood">Grupo sanguíneo</label><select id="blood" name="blood" aria-describedby="blood-error" ${error ? 'aria-invalid="true"' : ""}>${options.map((v) => `<option ${v === value ? "selected" : ""}>${h(v)}</option>`).join("")}</select><span class="error" id="blood-error">${h(error)}</span></div>`;
-}
 export function profileContent(p, now = new Date()) {
   const age = ageDescription(p.birthDate, now);
   const birth = p.birthDate
