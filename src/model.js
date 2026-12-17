@@ -6,7 +6,6 @@ export function emptyProfile() {
     firstName: "",
     lastName: "",
     birthDate: "",
-    blood: "Desconocido",
     banner: "",
     emergencyPhone: "",
     consentChoice: "",
@@ -23,7 +22,6 @@ export function cleanProfile(source) {
     p.id = source.id;
   for (const key of ["firstName", "lastName", "birthDate", "banner"])
     p[key] = text(source[key]);
-  p.blood = bloodGroups.includes(source.blood) ? source.blood : "Desconocido";
   const previousContact = source.contacts?.[0];
   p.emergencyPhone =
     text(source.emergencyPhone) ||
@@ -60,7 +58,6 @@ export function demoProfile() {
     firstName: "Elena",
     lastName: "Martínez",
     birthDate: "1992-04-18",
-    blood: "O+",
     banner: "00000000",
     emergencyPhone: "000000001",
   };
@@ -99,8 +96,6 @@ export function validate(p, now = new Date()) {
     year < now.getFullYear() - 120
   )
     errors.birthDate = "Selecciona una fecha de nacimiento válida, hasta hoy.";
-  if (!bloodGroups.includes(p.blood))
-    errors.blood = "Selecciona un grupo sanguíneo o Desconocido.";
   if (!/^\d{8}$/.test(p.banner))
     errors.banner = "El Código Banner debe tener exactamente 8 dígitos.";
   if (!p.emergencyPhone.trim() || !validPhone(normalizePhone(p.emergencyPhone)))
