@@ -693,3 +693,27 @@ select:focus {
     letter-spacing: -0.4px;
   }
 }
+
+.notify-panel{margin-top:28px;padding:24px;border:1px solid #e5e5e2;border-radius:18px;background:#f8f8f7}
+.notify-heading{display:flex;gap:13px;align-items:center;margin-bottom:22px}
+.notify-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:#fce9e8;color:#b62228;font-size:21px}
+.notify-heading h2{font-size:16px;font-weight:650;letter-spacing:-.35px}
+.notify-heading p{font-size:12px;line-height:1.4;margin-top:4px;color:#68686b}
+.blood-picker{border:0;margin:0;padding:0;min-width:0}
+.blood-picker legend{font-size:13px;font-weight:550;margin-bottom:12px}
+.blood-picker legend span{font-size:11px;font-weight:400;color:#777;margin-left:8px}
+.blood-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.blood-option{position:relative;cursor:pointer}
+.blood-option input{position:absolute;opacity:0;width:1px;height:1px}
+.blood-option span{display:grid;place-items:center;min-height:44px;background:white;border:1px solid #dededb;border-radius:10px;font-size:15px;font-weight:600}
+.blood-option input:checked+span{background:#fff0ef;color:#b62228;border-color:#b62228}
+.blood-option input:focus-visible+span{outline:2px solid #b62228;outline-offset:2px}
+.notify-note,.notify-status{font-size:12px;line-height:1.5;color:#68686b;margin:12px 0}
+.message-preview{background:#fff;border:1px solid #e3e3e0;border-radius:12px;padding:15px;margin:18px 0}
+.message-preview[hidden]{display:none}
+.message-preview>span{font-size:10px;letter-spacing:1px;color:#777;font-weight:600}
+.message-preview p{font-size:13px;line-height:1.6;margin-top:7px;overflow-wrap:anywhere}
+.notify-button{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#196c46;color:#fff;border-radius:11px;min-height:49px;padding:13px 16px;font-size:13px;font-weight:600;margin-top:16px}
+.notify-button[aria-disabled="true"]{background:#e5e5e1;color:#707070;cursor:not-allowed}
+.notify-status{margin-bottom:0}
+@media(max-width:760px){.notify-panel{padding:17px}.blood-grid{gap:7px}.notify-heading h2{font-size:15px}}
