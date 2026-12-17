@@ -65,6 +65,8 @@ export function demoProfile() {
 export function normalizePhone(value, prefix = config.defaultPrefix) {
   let phone = String(value || "").replace(/[\s().-]/g, "");
   if (phone.startsWith("+")) return phone;
+  if (phone.startsWith("00593")) return "+" + phone.slice(2);
+  if (/^5939\d{8}$/.test(phone)) return "+" + phone;
   const country = prefix || config.defaultPrefix;
   if (country === "+593") phone = phone.replace(/^0/, "");
   return country + phone;
