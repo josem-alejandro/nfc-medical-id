@@ -117,7 +117,7 @@ function bind() {
       syncNotify(); if(notify.disabled) return;
       const phone = normalizePhone(phoneInput.value, country.value);
       const name = [form.firstName.value.trim(), form.lastName.value.trim()].filter(Boolean).join(' ');
-      const message = '¡Hola! Te he registrado como mi contacto de emergencia. En caso de que me ocurra algo, podrían comunicarse contigo a través de mi identificación personal NFC.\n\nQuiero compartirte también mi tipo de sangre: ' + temporaryBlood + '.\n\n¿Estás de acuerdo en ser mi contacto de emergencia?\n\n¡Muchas gracias por tu ayuda!' + (name ? '\n\n' + name : '');
+      const message = '¡Hola! Te he registrado como mi contacto de emergencia. En caso de que me ocurra algo, podrían comunicarse contigo a través de mi identificación personal NFC.\n\nQuiero compartirte también mi tipo de sangre: ' + temporaryBlood + '.\n\n¡Muchas gracias por tu ayuda!' + (name ? '\n\n' + name : '');
       form.querySelector('#recipient').textContent = phone;
       form.querySelector('#messageText').textContent = message;
       open.href = 'https://wa.me/' + phone.slice(1) + '?text=' + encodeURIComponent(message);
