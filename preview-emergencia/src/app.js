@@ -30,7 +30,7 @@ function toast(message) {
 }
 function render() {
   const route = location.hash.slice(1) || "/";
-  app.innerHTML = `<header class="header"><span class="app-title"><b class="brand-cross">+</b> TAPEC <small>Medical ID</small></span><span class="demo-pill">Demo</span></header><main id="main" tabindex="-1"></main>`;
+  app.innerHTML = `<div class="ambient" aria-hidden="true"></div><header class="header"><a class="app-title" href="#/registro" aria-label="TAPEC, inicio"><img src="./logo.png" width="132" height="31" alt="TAPEC"></a><nav class="header-nav" aria-label="Principal"><a href="#/privacidad">Privacidad</a><span class="demo-pill">Demo</span></nav></header><main id="main" tabindex="-1"></main>`;
   const main = document.querySelector("#main");
   if (route === "/privacidad") {
     main.className = "privacy-page";
@@ -46,7 +46,17 @@ function render() {
 }
 function renderForm(main) {
   main.className = "registration";
-  main.innerHTML = `${saved?.publishedProfile ? `<a class="back-link" href="#/perfil/${h(saved.publishedProfile.id)}">← Volver a mi ficha</a>` : ""}<section class="form-panel"><div class="form-heading"><p class="intro-label">Tu identificación NFC</p><h1>Lo esencial.<br>Siempre contigo.</h1><p>Prepara tu ficha y facilita el contacto en una emergencia.</p><p class="hint">Prototipo local · Utiliza únicamente datos ficticios.</p></div><form novalidate>${registrationFields(draft, errors)}${consentMarkup(draft.consentChoice, errors.consent)}<div class="form-actions"><button class="primary" type="submit" ${validateConsent(draft) ? "" : "disabled"}>Generar ficha ${icon("arrow")}</button></div></form>${saveFailed ? '<p class="error" role="status">No se pudo guardar en este navegador. La ficha seguirá disponible mientras esta pestaña permanezca abierta.</p>' : ""}</section>`;
+  main.innerHTML = `${saved?.publishedProfile ? `<a class="back-link" href="#/perfil/${h(saved.publishedProfile.id)}">← Mi ficha</a>` : ""}
+  <section class="form-panel">
+    <div class="form-heading"><h1>Contigo.<br>Siempre.</h1><div class="hero-line" aria-hidden="true"><span></span></div></div>
+    <form novalidate>
+      <div class="form-intro"><h2>Tu información</h2><span id="completionLabel">0 / 5</span></div>
+      <progress id="completionProgress" max="5" value="0" aria-label="Campos completados"></progress>
+      ${registrationFields(draft, errors)}${consentMarkup(draft.consentChoice, errors.consent)}
+      <div class="form-actions"><button class="primary" type="submit" ${validateConsent(draft) ? "" : "disabled"}>Crear mi ficha ${icon("arrow")}</button><p class="action-note">Demo · Usa datos ficticios.</p></div>
+      ${saveFailed ? '<p class="error" role="status">No se pudo guardar en este navegador.</p>' : ""}
+    </form>
+  </section><footer class="page-footer"><span>TAPEC</span><a href="#/privacidad">Privacidad ${icon('arrow')}</a></footer>`;
 }
 function renderProfile(main, id) {
   main.className = "profile-page";
@@ -83,6 +93,13 @@ function bind() {
   });
   const form = app.querySelector("form");
   if (form) {
+    const updateProgress = () => {
+      const count = ['firstName', 'lastName', 'birthDate', 'banner', 'emergencyPhone'].filter(key => form.elements[key].value.trim()).length;
+      document.querySelector('#completionLabel').textContent = `${count} / 5`;
+      document.querySelector('#completionProgress').value = count;
+    };
+    form.addEventListener('input', updateProgress);
+    updateProgress();
     let temporaryBlood = null;
     const notify = form.querySelector('#notifyEmergency');
     const preview = form.querySelector('#messagePreview');
@@ -102,7 +119,7 @@ function bind() {
       const error = form.querySelector('#emergencyPhone-error');
       error.textContent = phoneInput.value && !valid ? 'Revisa el número y su código internacional.' : '';
       phoneInput.setAttribute('aria-invalid', String(Boolean(phoneInput.value && !valid)));
-      status.textContent = !valid ? 'Ingresa un número celular válido.' : !temporaryBlood ? 'Selecciona un tipo de sangre para preparar el mensaje.' : 'Puedes revisar el mensaje antes de continuar.';
+      status.textContent = phoneInput.value && !valid ? 'Revisa el número celular.' : valid && temporaryBlood ? 'Mensaje listo para revisar.' : '';
     };
     const clearPreview = () => { preview.close(); open.removeAttribute('href'); form.querySelector('#messageText').textContent = ''; form.querySelector('#recipient').textContent = ''; form.querySelector('#copyStatus').textContent = ''; };
     const clearBlood = () => { temporaryBlood = null; form.querySelectorAll('[data-blood]').forEach(b => b.setAttribute('aria-pressed', 'false')); clearPreview(); syncNotify(); };
@@ -224,3 +241,4 @@ window.addEventListener("hashchange", () => {
   else update();
 });
 render();
+

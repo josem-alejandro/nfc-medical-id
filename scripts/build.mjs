@@ -57,3 +57,6 @@ const previewHtml = (await readFile('preview-emergencia/index.html','utf8')).rep
 await writeFile('dist/preview-emergencia/index.html',previewHtml);
 await copyFile('preview-emergencia/favicon.svg','dist/preview-emergencia/favicon.svg');
 console.log(`Preview ready: ${previewVersion}`);
+
+
+await copyFile('preview-emergencia/logo.png','dist/preview-emergencia/logo.png');
